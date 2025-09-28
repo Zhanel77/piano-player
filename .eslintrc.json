@@ -1,0 +1,11 @@
+{
+  "env": { "browser": true, "es2022": true },
+  "extends": ["eslint:recommended"],
+  "rules": {
+    "semi": "error",
+    "no-console": "error",
+    "no-unused-vars": "error",
+    "no-var": "error",
+    "no-undef": "error"
+  }
+}
