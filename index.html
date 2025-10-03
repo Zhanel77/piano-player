@@ -1,83 +1,14 @@
-<!doctype html>
-<html lang="ru">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8">
   <title>Piano Player</title>
-  <!-- Иконки/цвета вкладки по желанию -->
-  <meta name="theme-color" content="#36a853" />
-  <!-- Стили проекта -->
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Верхняя панель с табами и контролами -->
-  <header class="toolbar">
-    <div class="mode-tabs" role="tablist" aria-label="Режимы">
-      <button id="tabInteractive" class="tab tab--active" role="tab" aria-selected="true" aria-controls="panelInteractive">Interactive Mode</button>
-      <button id="tabPrepared" class="tab" role="tab" aria-selected="false" aria-controls="panelPrepared">Prepared Mode</button>
-    </div>
+  <h1>Piano Player</h1>
+  <div id="piano"></div>
 
-    <!-- Панель управления Interactive (видна по умолчанию) -->
-    <div id="panelInteractive" class="controls" role="tabpanel" aria-labelledby="tabInteractive">
-      <button id="btnRecord"   class="btn btn--primary">Record</button>
-      <button id="btnStopRec"  class="btn" disabled>Stop Recording</button>
-      <button id="btnDownload" class="btn" disabled>Download Recording</button>
-    </div>
-
-    <!-- Панель управления Prepared (скрыта стилями, активируешь скриптом) -->
-    <div id="panelPrepared" class="controls" role="tabpanel" aria-labelledby="tabPrepared" hidden>
-      <input id="fileInput" type="file" accept="application/json" />
-      <button id="btnPlay"  class="btn">Play</button>
-      <button id="btnPause" class="btn" disabled>Pause</button>
-      <button id="btnStop"  class="btn" disabled>Stop</button>
-      <progress id="progress" value="0" max="1" aria-label="Playback progress"></progress>
-    </div>
-  </header>
-
-  <!-- Обёртка клавиатуры в рамке -->
-  <section class="kb-wrap">
-    <div id="piano" class="piano" role="application" aria-label="Virtual piano">
-      <!-- Белые клавиши C3..E5 -->
-      <div class="white" data-note="C3"><span class="wlabel">C</span></div>
-      <div class="white" data-note="D3"><span class="wlabel">D</span></div>
-      <div class="white" data-note="E3"><span class="wlabel">E</span></div>
-      <div class="white" data-note="F3"><span class="wlabel">F</span></div>
-      <div class="white" data-note="G3"><span class="wlabel">G</span></div>
-      <div class="white" data-note="A3"><span class="wlabel">A</span></div>
-      <div class="white" data-note="B3"><span class="wlabel">B</span></div>
-
-      <div class="white" data-note="C4"><span class="wlabel">C</span></div>
-      <div class="white" data-note="D4"><span class="wlabel">D</span></div>
-      <div class="white" data-note="E4"><span class="wlabel">E</span></div>
-      <div class="white" data-note="F4"><span class="wlabel">F</span></div>
-      <div class="white" data-note="G4"><span class="wlabel">G</span></div>
-      <div class="white" data-note="A4"><span class="wlabel">A</span></div>
-      <div class="white" data-note="B4"><span class="wlabel">B</span></div>
-
-      <div class="white" data-note="C5"><span class="wlabel">C</span></div>
-      <div class="white" data-note="D5"><span class="wlabel">D</span></div>
-      <div class="white" data-note="E5"><span class="wlabel">E</span></div>
-
-      <!-- Чёрные клавиши (подпись сверху слева) -->
-      <div class="black" data-note="C#3" data-after="C3"><span class="blabel">C#</span></div>
-      <div class="black" data-note="D#3" data-after="D3"><span class="blabel">D#</span></div>
-      <div class="black" data-note="F#3" data-after="F3"><span class="blabel">F#</span></div>
-      <div class="black" data-note="G#3" data-after="G3"><span class="blabel">G#</span></div>
-      <div class="black" data-note="A#3" data-after="A3"><span class="blabel">A#</span></div>
-
-      <div class="black" data-note="C#4" data-after="C4"><span class="blabel">C#</span></div>
-      <div class="black" data-note="D#4" data-after="D4"><span class="blabel">D#</span></div>
-      <div class="black" data-note="F#4" data-after="F4"><span class="blabel">F#</span></div>
-      <div class="black" data-note="G#4" data-after="G4"><span class="blabel">G#</span></div>
-      <div class="black" data-note="A#4" data-after="A4"><span class="blabel">A#</span></div>
-
-      <div class="black" data-note="C#5" data-after="C5"><span class="blabel">C#</span></div>
-      <div class="black" data-note="D#5" data-after="D5"><span class="blabel">D#</span></div>
-    </div>
-  </section>
-  <footer class="statusbar">
-    <div id="statusText" aria-live="polite"></div>
-  </footer>
-  <script src="./app.js" defer></script>
+  <script src="app.js"></script>
 </body>
 </html>
