@@ -1,26 +1,67 @@
-body {
-  font-family: Arial, sans-serif;
-  text-align: center;
-  margin: 0;
-  padding: 20px;
+/* базовое */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, Arial, sans-serif; background:#f6f7fb; }
+
+/* токены размера клавиш */
+:root{
+  --white-w: 66px;
+  --white-h: 240px;
+  --black-w: 42px;
+  --black-h: 160px;
+  --gap: 2px;
 }
-#piano {
-  display: flex;
-  justify-content: center;
-  margin-top: 20px;
-}
-.white {
-  width: 60px;
-  height: 200px;
-  background: white;
-  border: 1px solid black;
+
+/* контейнер клавиатуры */
+.piano{
   position: relative;
+  width: min(1240px, 96vw);
+  margin: 20px auto;
+  background: #fff;
+  border: 1px solid #d9dde2;
+  border-radius: 8px;
+  padding: 22px 18px 14px;
+  white-space: nowrap;   /* белые в один ряд */
+  font-size: 0;          /* убрать межэлементные пробелы */
+  overflow: hidden;
 }
-.black {
-  width: 40px;
-  height: 120px;
-  background: black;
+
+/* белые клавиши */
+.white{
+  display: inline-block;
+  position: relative;
+  width: var(--white-w);
+  height: var(--white-h);
+  margin-right: var(--gap);
+  background: linear-gradient(#ffffff, #f7f8fb);
+  border: 1px solid #c7ccd3;
+  border-bottom-width: 4px;
+  border-radius: 0 0 8px 8px;
+  vertical-align: bottom;
+}
+.white:last-of-type{ margin-right: 0; }
+
+.wlabel{
   position: absolute;
-  margin-left: -20px;
-  z-index: 1;
+  bottom: 10px; left: 0; right: 0;
+  text-align: center;
+  font: 700 14px/1 system-ui, Arial, sans-serif;
+  color: #9aa0a6;
+}
+
+/* чёрные (left выставим из JS — это ключ к ровной геометрии) */
+.black{
+  position: absolute;
+  top: 22px;
+  width: var(--black-w);
+  height: var(--black-h);
+  background: #2b2b2b;
+  border: 1px solid #0f0f10;
+  border-radius: 0 0 8px 8px;
+  z-index: 5;
+}
+.blabel{
+  position: absolute;
+  top: 6px; left: 8px;
+  font: 900 15px/1 system-ui, Arial, sans-serif;
+  color: #121212; opacity: .9;
 }
