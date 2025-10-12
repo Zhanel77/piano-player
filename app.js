@@ -1,5 +1,25 @@
 'use strict';
 
+class AudioEngine {
+  constructor() {
+    this.ctx = new (window.AudioConatext || window.webkitAudioContext)();
+    this.active = new Map();
+  }
+
+  static noteToFreq(note) {
+  const noteFreqs = {
+      'C': 0, 'C#': 1, 'D': 2, 'D#': 3, 'E': 4,
+      'F': 5, 'F#': 6, 'G': 7, 'G#': 8, 'A': 9,
+      'A#': 10, 'B': 11
+    };
+
+    const [, name, sharp, octave] = note.match(/([A-G])(#?)(\d)/);
+    const n = noteFreqs[name + sharp];
+
+    return 440 * Math.pow(2, (n - 9 + (octave - 4) * 12) / 12);
+  }
+}
+
 const WHITE_ORDER = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const BLACK_AFTER = new Set(['C', 'D', 'F', 'G', 'A']);
 
@@ -52,3 +72,58 @@ function layoutBlackKeys() {
 
 window.addEventListener('load', layoutBlackKeys);
 window.addEventListener('resize', layoutBlackKeys);
+
+function noteOnVisual(note) {
+  const el=piano.querySelector(`[data-note="${note}"]`);
+  if (el) el.classList.add('active');
+}
+
+function noteOffVisual(note) {
+  const el = piano.querySelector(`[data-note="${note}"]`);
+  if (el) el.classList.remove('active');
+}
+
+function bindPointer(el) {
+  const note = el.dataset.note;
+  el.addEventListener('pointerdown', e => {
+    el.setPointerCapture(e.pointerId);
+    noteOnVisual(note);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => {
+    el.addEventListener(ev, () => noteOffVisual(note));
+  });
+}
+
+document.querySelectorAll('[data-note]').forEach(bindPointer);
+
+const KEYBOARD_TO_NOTE={
+  q:'C3','2':'C#3',w:'D3','3':'D#3',e:'E3',
+  r:'F3','5':'F#3',t:'G3','6':'G#3',y:'A3',
+  '7':'A#3',u:'B3',i:'C4','9':'C#4',o:'D4',
+  '0':'D#4',p:'E4',z:'F4',s:'F#4',x:'G4',
+  d:'G#4',c:'A4',f:'A#4',v:'B4',b:'C5',
+  h:'C#5',n:'D5',j:'D#5',m:'E5'
+};
+
+const downKeys = new Set();
+
+window.addEventListener('keydown', e => {
+  if(e.repeat) return;
+  const k = e.key.toLowerCase();
+  const note = KEYBOARD_TO_NOTE[k];
+  if (!note) return;
+  e.preventDefault();
+  if (downKeys.has(k)) return;
+  downKeys.add(k);
+  noteOnVisual(note);
+});
+
+window.addEventListener('keyup', e => {
+  const k = e.key.toLowerCase();
+  const note = KEYBOARD_TO_NOTE[k];
+  if (!note) return;
+  downKeys.delete(k);
+  noteOffVisual(note);
+});
+
+
