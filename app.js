@@ -33,7 +33,7 @@ for (const note of noteRange('C3', 'E5')) {
     const black = document.createElement('div');
     black.className = 'black';
     black.dataset.note = `${note[0]}#${note.slice(1)}`;
-    black.dataset.after = note; // ✨ важная строка
+    black.dataset.after = note; 
     black.innerHTML = `<span class="blabel">${note[0]}#</span>`;
     piano.appendChild(black);
   }
