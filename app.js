@@ -2,44 +2,37 @@
 
 class AudioEngine {
   constructor() {
-    this.ctx = new (window.AudioConatext || window.webkitAudioContext)();
+    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
     this.active = new Map();
   }
-
   static noteToFreq(note) {
-  const noteFreqs = {
-      'C': 0, 'C#': 1, 'D': 2, 'D#': 3, 'E': 4,
-      'F': 5, 'F#': 6, 'G': 7, 'G#': 8, 'A': 9,
-      'A#': 10, 'B': 11
-    };
-
-    const [, name, sharp, octave] = note.match(/([A-G])(#?)(\d)/);
-    const n = noteFreqs[name + sharp];
-
-    return 440 * Math.pow(2, (n - 9 + (octave - 4) * 12) / 12);
+    const map = {C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
+    const [, l, sharp, oct] = note.match(/([A-G])(#?)(\d)/);
+    const semitone = map[l + sharp] + (Number(oct) - 4) * 12;
+    return 440 * Math.pow(2, (semitone - 9) / 12);
   }
-
   noteOn(note) {
     if (this.active.has(note)) return;
     const osc = this.ctx.createOscillator();
-    const gain = this.ctx.creategain();
-    osc.type = 'triangle';
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';                
     osc.frequency.value = AudioEngine.noteToFreq(note);
-    gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+    gain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.2, this.ctx.currentTime + 0.01); 
     osc.connect(gain).connect(this.ctx.destination);
     osc.start();
-    this.active.set(note, {osc, gain});
+    this.active.set(note, { osc, gain });
   }
-
   noteOff(note) {
-    const item = this.active.get(note);
-    if (!item) return;
-    const {osc, gain} = item;
-    gain.gain.exponentialRampToValueAtTime(0.001, thisctx.currentTime + 0.2);
-    osc.stop(this.ctx.currentTime + 0.21);
+    const h = this.active.get(note);
+    if (!h) return;
+    const t = this.ctx.currentTime;
+    h.gain.gain.setTargetAtTime(0.0001, t, 0.08); 
+    h.osc.stop(t + 0.35);
     this.active.delete(note);
   }
 }
+
 
 const WHITE_ORDER = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const BLACK_AFTER = new Set(['C', 'D', 'F', 'G', 'A']);
@@ -99,12 +92,14 @@ const audio = new AudioEngine();
 function noteOnVisual(note) {
   const el=piano.querySelector(`[data-note="${note}"]`);
   if (el) el.classList.add('active');
+  audioUnlock();
   audio.noteOn(note);
 }
 
 function noteOffVisual(note) {
   const el = piano.querySelector(`[data-note="${note}"]`);
   if (el) el.classList.remove('active');
+  audio.noteOff(note);
 }
 
 function bindPointer(el) {
