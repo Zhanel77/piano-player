@@ -18,6 +18,27 @@ class AudioEngine {
 
     return 440 * Math.pow(2, (n - 9 + (octave - 4) * 12) / 12);
   }
+
+  noteOn(note) {
+    if (this.active.has(note)) return;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.creategain();
+    osc.type = 'triangle';
+    osc.frequency.value = AudioEngine.noteToFreq(note);
+    gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+    osc.connect(gain).connect(this.ctx.destination);
+    osc.start();
+    this.active.set(note, {osc, gain});
+  }
+
+  noteOff(note) {
+    const item = this.active.get(note);
+    if (!item) return;
+    const {osc, gain} = item;
+    gain.gain.exponentialRampToValueAtTime(0.001, thisctx.currentTime + 0.2);
+    osc.stop(this.ctx.currentTime + 0.21);
+    this.active.delete(note);
+  }
 }
 
 const WHITE_ORDER = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
@@ -73,9 +94,12 @@ function layoutBlackKeys() {
 window.addEventListener('load', layoutBlackKeys);
 window.addEventListener('resize', layoutBlackKeys);
 
+const audio = new AudioEngine();
+
 function noteOnVisual(note) {
   const el=piano.querySelector(`[data-note="${note}"]`);
   if (el) el.classList.add('active');
+  audio.noteOn(note);
 }
 
 function noteOffVisual(note) {
