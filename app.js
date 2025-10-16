@@ -44,7 +44,7 @@ function layoutBlackKeys(){
 addEventListener('load', layoutBlackKeys);
 addEventListener('resize', layoutBlackKeys);
 
-// === звук + запись
+// звук + запись
 const audio = new AudioEngine();
 const recorder = new Recorder();
 
