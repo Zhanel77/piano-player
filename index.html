@@ -8,26 +8,25 @@
   </head>
   <body>
     <h1 style="text-align: center; margin:16px 0 8px;">Piano Player</h1>
-    <header class = "toolbar">
-      <div class = "controls">
-        <button id="btnRecord" class="btn btn--primary">Record</button>
-        <button id="btnStopRec" class="btn" disabled>Stop Recording</button>
-        <button id="btnDownload" class="btn" disabled>Download</button>
-      </div>
+    <header class="toolbar toolbar--center">
+    <div class="mode-tabs">
+      <button id="tabInteractive" class="tab tab--active">Interactive Mode</button>
+      <button id="tabPrepared"   class="tab">Prepared Mode</button>
+    </div>
 
       <div class="controls">
-        <input id="fileInput" type="file" accept="application/json" />
-        <button id="btnPlay"  class="btn">Play</button>
-        <button id="btnPause" class="btn" disabled>Pause</button>
-        <button id="btnStop"  class="btn" disabled>Stop</button>
-        <label class="speed">Speed
-          <input id="speedRange" type="range" min="0.5" max="2" step="0.1" value="1" />
-          <span id="speedLabel">1x</span>
-        </label>
-        <progress id="progress" value="0" max="1" aria-label="Playback progress"></progress>
+        <button id="btnRecord"   class="btn btn--primary">Record</button>
+        <button id="btnStopRec"  class="btn" disabled>Stop Recording</button>
+        <button id="btnDownload" class="btn" disabled>Download Recording</button>
       </div>
     </header>
+
     <div id="piano" class="piano" aria-label="Virtual piano"></div>
+
+    <footer class="statusbar">
+      <div class="statusbar__track"></div>
+    </footer>
+
     <script type="module" src="app.js"></script>
   </body>
 </html>

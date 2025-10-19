@@ -150,3 +150,20 @@ speedRange.addEventListener('input', ()=>{
   const s = Number(speedRange.value);
   player.setSpeed(s); speedLabel.textContent = `${s.toFixed(1)}x`;
 });
+
+// === переключение вкладок "Interactive / Prepared" ===
+const tabInteractive = document.getElementById('tabInteractive');
+const tabPrepared   = document.getElementById('tabPrepared');
+
+function setActiveTab(which){
+  if (which === 'interactive'){
+    tabInteractive.classList.add('tab--active');
+    tabPrepared.classList.remove('tab--active');
+  } else {
+    tabPrepared.classList.add('tab--active');
+    tabInteractive.classList.remove('tab--active');
+  }
+}
+
+tabInteractive.addEventListener('click', ()=>setActiveTab('interactive'));
+tabPrepared  .addEventListener('click', ()=>setActiveTab('prepared'));
