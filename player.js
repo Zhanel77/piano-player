@@ -1,4 +1,3 @@
-// player.js
 export class Player {
   constructor(engine, hooks = {}) {
     this.engine = engine;
