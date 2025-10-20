@@ -1,35 +1,34 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Piano Player</title>
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <h1 style="text-align: center; margin:16px 0 8px;">Piano Player</h1>
-    <header class="toolbar toolbar--center">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Piano Player</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <h1 style="text-align:center;margin:16px 0 8px;">Piano Player</h1>
+
+  <header class="toolbar toolbar--center">
     <div class="mode-tabs">
       <button id="tabInteractive" class="tab tab--active">Interactive Mode</button>
-      <button id="tabPrepared"   class="tab">Prepared Mode</button>
+      <button id="tabPrepared"   class="tab" disabled>Prepared Mode</button>
     </div>
-      <div class="controls">
-        <button id="btnRecord"   class="btn btn--primary">Record</button>
-        <button id="btnStopRec"  class="btn" disabled>Stop Recording</button>
-        <button id="btnDownload" class="btn" disabled>Download Recording</button>
-      </div>
-      <div class="controls">
-      <input id="fileInput" type="file" accept="application/json" />
-      <button id="btnPlay"  class="btn">Play</button>
-      <button id="btnPause" class="btn" disabled>Pause</button>
-      <button id="btnStop"  class="btn" disabled>Stop</button>
-      <progress id="progress" value="0" max="1" aria-label="Playback progress"></progress>
+
+    <div class="controls">
+      <button id="btnRecord"   class="btn btn--primary">Record</button>
+      <button id="btnStopRec"  class="btn" disabled>Stop Recording</button>
+      <button id="btnDownload" class="btn" disabled>Download Recording</button>
     </div>
-    </header>
-    <div id="piano" class="piano" aria-label="Virtual piano"></div>
-    <footer class="statusbar">
-      <div class="statusbar__track">Recording...</div>
-    </footer>
-    <script type="module" src="app.js"></script>
-  </body>
+  </header>
+
+  <div id="piano" class="piano" aria-label="Virtual piano"></div>
+
+  <footer class="statusbar">
+    <div class="statusbar__track" id="statusText">Ready</div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
 </html>

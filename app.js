@@ -1,9 +1,9 @@
+// app.js
 import { AudioEngine, unlockAudioContext } from './audio.js';
 import { Recorder } from './recorder.js';
-import { Player } from './player.js';
 import { KEYBOARD_TO_NOTE } from './keys.js';
 
-//генерация клавиатуры (C3..E5)
+/* ===== helpers ===== */
 const WHITE_ORDER = ['C','D','E','F','G','A','B'];
 const BLACK_AFTER = new Set(['C','D','F','G','A']);
 
@@ -18,22 +18,26 @@ function* noteRange(from,to){
   }
 }
 
-const piano = document.querySelector('.piano');
+/* ===== DOM build ===== */
+const piano = document.getElementById('piano');
 const whites = [];
+
 for (const note of noteRange('C3','E5')) {
   const w = document.createElement('div');
   w.className='white'; w.dataset.note=note;
   w.innerHTML=`<span class="wlabel">${note[0]}</span>`;
   piano.appendChild(w); whites.push(w);
+
   if (BLACK_AFTER.has(note[0])) {
     const b = document.createElement('div');
     b.className='black';
-    b.dataset.note=`${note[0]}#${note.slice(1)}`;
     b.dataset.after=note;
+    b.dataset.note=`${note[0]}#${note.slice(1)}`;
     b.innerHTML=`<span class="blabel">${note[0]}#</span>`;
     piano.appendChild(b);
   }
 }
+
 function layoutBlackKeys(){
   const map = Object.fromEntries(whites.map(w=>[w.dataset.note,w]));
   document.querySelectorAll('.black').forEach(b=>{
@@ -41,17 +45,20 @@ function layoutBlackKeys(){
     b.style.left = `${a.offsetLeft + a.offsetWidth*0.66}px`;
   });
 }
-addEventListener('load', layoutBlackKeys);
+layoutBlackKeys();
+requestAnimationFrame(layoutBlackKeys);   // Firefox любит второй проход
 addEventListener('resize', layoutBlackKeys);
 
-// звук + запись
+/* ===== interaction ===== */
 const audio = new AudioEngine();
 const recorder = new Recorder();
+
+const statusText = document.getElementById('statusText');
 
 function noteOnVisual(note){
   const el = piano.querySelector(`[data-note="${note}"]`);
   if (el) el.classList.add('active');
-  unlockAudioContext(audio.ctx);
+  unlockAudioContext(audio);   // безопасно
   audio.noteOn(note);
   recorder.noteDown(note);
 }
@@ -62,7 +69,7 @@ function noteOffVisual(note){
   recorder.noteUp(note);
 }
 
-// указатель
+// pointer
 function bindPointer(el){
   const note = el.dataset.note;
   el.addEventListener('pointerdown', e=>{
@@ -75,95 +82,66 @@ function bindPointer(el){
 }
 document.querySelectorAll('[data-note]').forEach(bindPointer);
 
-// клавиатура
-const downKeys = new Set();
+// keyboard
+const down = new Set();
 addEventListener('keydown', e=>{
   if (e.repeat) return;
   const k = e.key.toLowerCase();
   const note = KEYBOARD_TO_NOTE[k];
   if (!note) return;
   e.preventDefault();
-  if (downKeys.has(k)) return;
-  downKeys.add(k);
+  if (down.has(k)) return;
+  down.add(k);
   noteOnVisual(note);
 });
 addEventListener('keyup', e=>{
   const k = e.key.toLowerCase();
   const note = KEYBOARD_TO_NOTE[k];
   if (!note) return;
-  downKeys.delete(k);
+  down.delete(k);
   noteOffVisual(note);
 });
 
-// === UI управления записью и плеером
+/* ===== recording UI ===== */
 const btnRecord   = document.getElementById('btnRecord');
 const btnStopRec  = document.getElementById('btnStopRec');
 const btnDownload = document.getElementById('btnDownload');
-const fileInput   = document.getElementById('fileInput');
-const btnPlay     = document.getElementById('btnPlay');
-const btnPause    = document.getElementById('btnPause');
-const btnStop     = document.getElementById('btnStop');
-const speedRange  = document.getElementById('speedRange');
-const speedLabel  = document.getElementById('speedLabel');
-const progressEl  = document.getElementById('progress');
 
-function setRecUI(active){ btnRecord.disabled=active; btnStopRec.disabled=!active; btnDownload.disabled=active; }
+function setRecUI(active){
+  btnRecord.disabled   = active;
+  btnStopRec.disabled  = !active;
+  btnDownload.disabled = active;
+  if (statusText) statusText.textContent = active ? 'Recording…' : 'Ready';
+}
 
-btnRecord.addEventListener('click', ()=>{ recorder.start(); setRecUI(true); });
+btnRecord.addEventListener('click', ()=>{
+  recorder.start();
+  setRecUI(true);
+});
 btnStopRec.addEventListener('click', ()=>{
   const json = recorder.stop('My Song');
   setRecUI(false);
-  window._lastRecording = json;
+  // кладём в data атрибут для кнопки скачивания
   btnDownload.dataset.json = JSON.stringify(json);
 });
 btnDownload.addEventListener('click', ()=>{
   const data = btnDownload.dataset.json; if(!data) return;
-  const blob = new Blob([data], { type: 'application/json' });
+  const blob = new Blob([data], { type:'application/json' });
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = 'piano-recording.json';
+  a.href = URL.createObjectURL(blob);
+  a.download = 'piano-recording.json';
   document.body.append(a); a.click(); URL.revokeObjectURL(a.href); a.remove();
 });
 
-// плеер
-const player = new Player(audio, {
-  onStart: ()=>{ btnPause.disabled=false; btnStop.disabled=false; },
-  onEnd:   ()=>{ btnPause.disabled=true;  btnStop.disabled=true;  },
-  onProgress: (p)=>{ progressEl.value=p; },
-  onNoteOn: (n)=>{ const el=piano.querySelector(`[data-note="${n}"]`); if(el) el.classList.add('active'); },
-  onNoteOff:(n)=>{ const el=piano.querySelector(`[data-note="${n}"]`); if(el) el.classList.remove('active'); }
-});
-
-fileInput.addEventListener('change', async (e)=>{
-  const f = e.currentTarget.files?.[0]; if(!f) return;
-  const json = JSON.parse(await f.text());
-  player.load(json); progressEl.value=0;
-});
-
-btnPlay.addEventListener('click', ()=>{
-  if(!player.song && window._lastRecording) player.load(window._lastRecording);
-  player.play();
-});
-btnPause.addEventListener('click', ()=>player.pause());
-btnStop.addEventListener('click', ()=>{ player.stop(false); progressEl.value=0; });
-
-speedRange.addEventListener('input', ()=>{
-  const s = Number(speedRange.value);
-  player.setSpeed(s); speedLabel.textContent = `${s.toFixed(1)}x`;
-});
-
-// === переключение вкладок "Interactive / Prepared" ===
+/* ===== tabs (визуально) ===== */
 const tabInteractive = document.getElementById('tabInteractive');
 const tabPrepared   = document.getElementById('tabPrepared');
-
-function setActiveTab(which){
-  if (which === 'interactive'){
-    tabInteractive.classList.add('tab--active');
-    tabPrepared.classList.remove('tab--active');
-  } else {
-    tabPrepared.classList.add('tab--active');
-    tabInteractive.classList.remove('tab--active');
-  }
-}
-
-tabInteractive.addEventListener('click', ()=>setActiveTab('interactive'));
-tabPrepared  .addEventListener('click', ()=>setActiveTab('prepared'));
+tabInteractive.addEventListener('click', ()=>{
+  tabInteractive.classList.add('tab--active');
+  tabPrepared.classList.remove('tab--active');
+});
+tabPrepared.addEventListener('click', ()=>{
+  // Prepared скрыт, просто визуально переключим
+  tabPrepared.classList.add('tab--active');
+  tabInteractive.classList.remove('tab--active');
+});

@@ -143,6 +143,8 @@ h1{
   transition: box-shadow .1s ease, transform .02s ease;
 }
 .white:last-of-type{ margin-right:0; }
+.white{ position: relative; z-index:1; }
+.black{ position: absolute; z-index:5; }
 
 .wlabel{
   position:absolute; left:0; right:0; bottom:10px;
