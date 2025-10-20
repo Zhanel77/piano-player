@@ -121,7 +121,6 @@ btnRecord.addEventListener('click', ()=>{
 btnStopRec.addEventListener('click', ()=>{
   const json = recorder.stop('My Song');
   setRecUI(false);
-  // кладём в data атрибут для кнопки скачивания
   btnDownload.dataset.json = JSON.stringify(json);
 });
 btnDownload.addEventListener('click', ()=>{
