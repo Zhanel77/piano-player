@@ -45,7 +45,6 @@ h1{
 }
 .controls{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 
-
 .toolbar--center{
   max-width: 980px;
   margin: 24px auto 10px;
@@ -84,7 +83,10 @@ h1{
   background: #f1f3f6;
   border: 1px solid #e3e7ee;
 }
-
+.recording{
+  color:crimson;
+  font-weight:700;
+}
 .btn{
   appearance:none; border:1px solid var(--border); background:#fff;
   padding:7px 12px; border-radius:8px; font-weight:600; color:#2d3442;
