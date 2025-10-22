@@ -2,7 +2,7 @@ export class Recorder {
   constructor() {
     this.isOn = false;
     this.t0 = 0;
-    this.live = new Map();  // note -> startMs
+    this.live = new Map();  
     this.events = [];       // { key, startTime, duration }
   }
   start() {
@@ -19,7 +19,7 @@ export class Recorder {
     if (!this.isOn) return;
     const start = this.live.get(note);
     if (start == null) return;
-    const end = performance.now() - this.t0;                  // ← фикс
+    const end = performance.now() - this.t0;                  
     const dur = Math.max(1, Math.round(end - start));
     this.events.push({ key: note, startTime: Math.round(start), duration: dur });
     this.live.delete(note);
