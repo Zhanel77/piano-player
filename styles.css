@@ -83,10 +83,32 @@ h1{
   background: #f1f3f6;
   border: 1px solid #e3e7ee;
 }
-.recording{
-  color:crimson;
-  font-weight:700;
+/* Статусная плашка */
+.status {
+  max-width: 1200px;
+  margin: 16px auto;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #f5f7fa;
+  border: 1px solid #e5e9f2;
+  text-align: center;         /* по центру */
+  font-weight: 600;
+  color: #2f3a4a;
+  transition: background .2s, border-color .2s, color .2s, box-shadow .2s;
 }
+
+/* Во время записи — красная плашка */
+.status.status--recording {
+  background: #fdfdfd;
+  color: #c62828;
+}
+
+@keyframes status-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(198,40,40,.35); }
+  70%  { box-shadow: 0 0 0 12px rgba(198,40,40,0); }
+  100% { box-shadow: 0 0 0 0 rgba(198,40,40,0); }
+}
+
 .btn{
   appearance:none; border:1px solid var(--border); background:#fff;
   padding:7px 12px; border-radius:8px; font-weight:600; color:#2d3442;
@@ -119,7 +141,7 @@ h1{
 /* карточка клавиатуры  */
 .piano{
   position:relative;
-  width: min(1240px, 96vw);
+  width: min(1160px, 96vw);
   margin: 10px auto 24px;
   background: var(--panel);
   border:1px solid var(--border);
@@ -201,3 +223,6 @@ h1{
   .controls{ gap:6px; }
   .btn{ padding:6px 10px; }
 }
+/* Показываем нужные панели в зависимости от режима */
+body[data-mode="interactive"] #preparedControls { display: none; }
+body[data-mode="prepared"]    #recordControls   { display: none; }

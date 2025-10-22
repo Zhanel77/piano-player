@@ -1,7 +1,7 @@
-// app.js
-import { AudioEngine, unlockAudioContext } from './audio.js';
+import { AudioEngine } from './audio.js';
 import { Recorder } from './recorder.js';
 import { KEYBOARD_TO_NOTE } from './keys.js';
+import { Player } from './player.js';
 
 /* ===== helpers ===== */
 const WHITE_ORDER = ['C','D','E','F','G','A','B'];
@@ -58,8 +58,7 @@ const statusText = document.getElementById('statusText');
 function noteOnVisual(note){
   const el = piano.querySelector(`[data-note="${note}"]`);
   if (el) el.classList.add('active');
-  unlockAudioContext(audio);   // безопасно
-  audio.noteOn(note);
+  audio.noteOn(note);          // audio.js сам резюмит контекст
   recorder.noteDown(note);
 }
 function noteOffVisual(note){
@@ -107,11 +106,15 @@ const btnRecord   = document.getElementById('btnRecord');
 const btnStopRec  = document.getElementById('btnStopRec');
 const btnDownload = document.getElementById('btnDownload');
 
-function setRecUI(active){
+function setRecUI(active) {
   btnRecord.disabled   = active;
   btnStopRec.disabled  = !active;
   btnDownload.disabled = active;
-  if (statusText) statusText.textContent = active ? 'Recording…' : 'Ready';
+
+  if (statusText) {
+    statusText.textContent = active ? 'Recording…' : 'Ready';
+    statusText.classList.toggle('status--recording', active);
+  }
 }
 
 btnRecord.addEventListener('click', ()=>{
@@ -136,12 +139,94 @@ btnDownload.addEventListener('click', ()=>{
 /* ===== tabs (визуально) ===== */
 const tabInteractive = document.getElementById('tabInteractive');
 const tabPrepared   = document.getElementById('tabPrepared');
-tabInteractive.addEventListener('click', ()=>{
-  tabInteractive.classList.add('tab--active');
-  tabPrepared.classList.remove('tab--active');
+function setMode(mode) {
+  document.body.dataset.mode = mode; // 'interactive' | 'prepared'
+  if (mode === 'interactive') {
+    tabInteractive.classList.add('tab--active');
+    tabPrepared.classList.remove('tab--active');
+    // при возврате в интерактивный — останавливаем плеер
+    player.stop();
+  } else {
+    tabPrepared.classList.add('tab--active');
+    tabInteractive.classList.remove('tab--active');
+    // при входе в prepared — выключаем запись, если была
+    if (btnStopRec && !btnStopRec.disabled) {
+      recorder.stop('My Song');   // без присваивания, иначе no-unused-vars
+      setRecUI(false);
+    }
+  }
+}
+
+tabInteractive.addEventListener('click', () => setMode('interactive'));
+tabPrepared.addEventListener('click',   () => setMode('prepared'));
+
+const player = new Player(audio, {
+  onProgress: (p) => {
+    const el = document.getElementById('progress');
+    if (el) el.value = p;
+  },
+  onNoteOn: (note) => {
+    const k = document.querySelector(`[data-note="${note}"]`);
+    if (k) k.classList.add('active');
+  },
+  onNoteOff: (note) => {
+    const k = document.querySelector(`[data-note="${note}"]`);
+    if (k) k.classList.remove('active');
+  }
 });
-tabPrepared.addEventListener('click', ()=>{
-  // Prepared скрыт, просто визуально переключим
-  tabPrepared.classList.add('tab--active');
-  tabInteractive.classList.remove('tab--active');
-});
+
+// Prepared UI элементы
+const fileInput  = document.getElementById('fileInput');
+const songSelect = document.getElementById('songSelect');
+const btnPlay    = document.getElementById('btnPlay');
+const btnPause   = document.getElementById('btnPause');
+const btnStop    = document.getElementById('btnStop');
+const speedRange = document.getElementById('speedRange');
+
+const songs = new Map(); // name -> json
+
+if (fileInput) {
+  fileInput.addEventListener('change', async () => {
+    const files = Array.from(fileInput.files || []);
+    for (const f of files) {
+      const txt = await f.text();
+      try {
+        const json = JSON.parse(txt);
+        if (!json || !Array.isArray(json.notes)) continue;
+        const name = json.name || f.name;
+        songs.set(name, json);
+      } catch (_) { /* пропускаем некорректные */ }
+    }
+    // обновить список
+    if (songSelect) {
+      songSelect.innerHTML = '';
+      for (const name of songs.keys()) {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        songSelect.appendChild(opt);
+      }
+      if (songSelect.options.length) {
+        const first = songs.get(songSelect.value);
+        if (first) player.load(first);
+      }
+    }
+  });
+}
+
+if (songSelect) {
+  songSelect.addEventListener('change', () => {
+    const s = songs.get(songSelect.value);
+    if (s) player.load(s);
+  });
+}
+
+if (btnPlay) btnPlay.addEventListener('click', () => player.play());
+if (btnPause) btnPause.addEventListener('click', () => player.pause());
+if (btnStop) btnStop.addEventListener('click', () => player.stop());
+if (speedRange) {
+  speedRange.addEventListener('input', () => {
+    const v = parseFloat(speedRange.value) || 1;
+    player.setSpeed(v);
+  });
+}
