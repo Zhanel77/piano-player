@@ -2,11 +2,22 @@
 // Группировка аккордов + коллапс дублей + спектральный сэмплинг.
 
 export class Player {
-  constructor(audio, { onProgress = () => {}, onNoteOn = () => {}, onNoteOff = () => {} } = {}) {
+  constructor(
+    audio,
+    {
+      onProgress = () => {},
+      onNoteOn = () => {},
+      onNoteOff = () => {},
+      onUpcoming = () => {},          // ⬅ добавлено
+      upcomingWindowMs = 2000         // ⬅ добавлено
+    } = {}
+  ) {
     this.audio = audio;
     this.onProgress = onProgress;
     this.onNoteOn = onNoteOn;
     this.onNoteOff = onNoteOff;
+    this.onUpcoming = onUpcoming;             // ⬅ добавлено
+    this.upcomingWindowMs = upcomingWindowMs; // ⬅ добавлено
 
     this.song = null;
     this.speed = 1;
@@ -25,18 +36,15 @@ export class Player {
     this._groups = [];
     this.GROUP_TOL = 2;      // мс — «почти одновременно»
 
-    // Ограничения полифонии на «момент времени» (после коллапса дублей)
-    this.SOFT_POLY = 24;     // soft-лимит (включаем dense-режим в аудио)
-    this.HARD_POLY = 18;     // столько максимум реально запускаем за раз
+    // Полифония на «момент» (после коллапса дублей)
+    this.SOFT_POLY = 24;     // при >= — включаем dense в аудио
+    this.HARD_POLY = 18;     // максимум реальных нот, которые запускаем за раз
 
-    // Диапазон твоей визуальной клавиатуры
+    // Диапазон твоей клавиатуры C3..E5
     this.MIN_MIDI = 48; // C3
     this.MAX_MIDI = 76; // E5
   }
 
-  static _noteToMidiSafe(audio, note) {
-    try { return audio.constructor.noteToMidi(note); } catch { return null; }
-  }
   static _midiToNote(m) {
     const L = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
     const n = Math.round(m);
@@ -44,6 +52,10 @@ export class Player {
     const oct = Math.floor(n / 12) - 1;
     return `${letter}${oct}`;
   }
+  static _noteToMidiSafe(audio, note) {
+    try { return audio.constructor.noteToMidi(note); } catch { return null; }
+  }
+
   _normalizeToPiano(note) {
     let m = Player._noteToMidiSafe(this.audio, note);
     if (m == null) return null;
@@ -52,17 +64,23 @@ export class Player {
     return Player._midiToNote(m);
   }
 
-  // равномерный выбор нот по спектру при переизбытке
+  // Равномерный выбор по спектру (ИСПРАВЛЕНО: без несуществующего _noteToMidi)
   _pickSpread(keys, maxCount) {
     if (keys.length <= maxCount) return keys;
-    const midi = keys.map(k => Player._noteToMidi(k)).sort((a,b)=>a-b);
-    const picked = [];
+
+    // пары [midi, key], отсортированные по высоте
+    const pairs = keys.map(k => {
+      const m = Player._noteToMidiSafe(this.audio, k);
+      return m == null ? null : [m, k];
+    }).filter(Boolean).sort((a,b) => a[0] - b[0]);
+
+    const mids = pairs.map(p => p[0]);
+    const picked = new Set();
     for (let i = 0; i < maxCount; i += 1) {
-      const idx = Math.round((i * (midi.length - 1)) / (maxCount - 1));
-      picked.push(Player._midiToNote(midi[idx]));
+      const idx = Math.round((i * (mids.length - 1)) / (maxCount - 1));
+      picked.add(Player._midiToNote(mids[idx]));
     }
-    // удалить возможные дубли из-за округления
-    return Array.from(new Set(picked));
+    return [...picked];
   }
 
   load(json) {
@@ -75,7 +93,7 @@ export class Player {
     const fixedDuration = Math.max(Number(json.duration || 0), maxEnd);
     this.song = { ...json, duration: fixedDuration };
 
-    // сортируем и группируем
+    // сортируем и группируем во «временные кластеры»
     const notes = Array.isArray(json.notes) ? [...json.notes] : [];
     notes.sort((a,b)=> (a.startTime||0) - (b.startTime||0));
     this._groups = [];
@@ -91,6 +109,8 @@ export class Player {
 
     this._pausePos = 0;
     this.onProgress(0);
+    // при загрузке можно сразу сообщить, что «предстоящих» пока нет
+    if (this.onUpcoming) this.onUpcoming([], this.upcomingWindowMs);
   }
 
   setSpeed(v) { this.speed = Math.max(0.1, Number(v)||1); }
@@ -108,8 +128,8 @@ export class Player {
     this._pausePos = Math.min(this._startPos + elapsedMs, this.song.duration);
     this._cancelAll(); this._silenceAll();
     this.audio?.stopAll?.();
-    this._isPaused = true;
-    this._isPlaying = false;
+    this._isPaused = true; this._isPlaying = false;
+    // можно не чистить upcoming — UI при паузе может «замерзнуть»
   }
 
   stop() {
@@ -118,6 +138,8 @@ export class Player {
     this._isPlaying = false; this._isPaused = false;
     this._pausePos = 0; this._startPos = 0;
     this.onProgress(0);
+    // ⬅ очистить «предстоящие»
+    if (this.onUpcoming) this.onUpcoming([], this.upcomingWindowMs);
   }
 
   _cancelAll() {
@@ -142,11 +164,29 @@ export class Player {
     this._startPos = startMs;
     this._anchorTS = performance.now();
 
-    // прогресс
+    // прогресс + предстоящие ноты
     const tick = () => {
       const elapsed = (performance.now() - this._anchorTS) * this.speed;
       const pos = Math.min(this._startPos + elapsed, total);
+
+      // прогресс
       this.onProgress(pos / total);
+
+      // ⬅ предстоящие ноты в окне [0; upcomingWindowMs]
+      if (this.song && this.onUpcoming) {
+        const win = this.upcomingWindowMs;
+        const upcoming = [];
+        const notes = this.song.notes || [];
+        for (const n of notes) {
+          const dt = (n.startTime || 0) - pos; // мс до старта
+          if (dt > 0 && dt <= win) {
+            const key = this._normalizeToPiano(n.key);
+            if (key) upcoming.push({ key, startInMs: dt });
+          }
+        }
+        this.onUpcoming(upcoming, win);
+      }
+
       if (pos >= total) return;
       this._raf = requestAnimationFrame(tick);
     };
@@ -161,9 +201,10 @@ export class Player {
       this._isPaused = false;
       this._pausePos = 0;
       this.onProgress(1);
+      if (this.onUpcoming) this.onUpcoming([], this.upcomingWindowMs);
     }, Math.max(0, (total - startMs)/this.speed + 80)));
 
-    // ноты, которые уже идут в момент старта
+    // ноты, начавшиеся до старта — включаем на остаток
     for (const n of this.song.notes) {
       const key = this._normalizeToPiano(n.key);
       if (!key) continue;
@@ -196,12 +237,12 @@ export class Player {
       }
       let keys = Array.from(byKey.keys());
 
-      // 2) спектральный сэмплинг при переизбытке
+      // 2) спектральный выбор при переизбытке
       if (keys.length > this.HARD_POLY) {
         keys = this._pickSpread(keys, this.HARD_POLY);
       }
 
-      // 3) включаем dense-режим в аудио, если аккорд большой
+      // 3) сообщаем аудио об очень плотном аккорде
       this.audio?.setDense?.(keys.length >= this.SOFT_POLY);
 
       const delay = Math.max(0, (g.t - startMs)/this.speed);
@@ -215,7 +256,7 @@ export class Player {
           this.onNoteOn(k);
 
           // off по максимальной длительности из byKey
-          const durMs = Math.max(1, byKey.get(k).duration / this.speed);
+          const durMs = Math.max(1, (byKey.get(k)?.duration || 1) / this.speed);
           const off = setTimeout(() => {
             try { this.audio.noteOff(k); } catch {}
             this._onAir.delete(k);

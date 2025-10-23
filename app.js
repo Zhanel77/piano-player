@@ -61,6 +61,82 @@ layoutBlackKeys();
 requestAnimationFrame(layoutBlackKeys);   // Firefox любит второй проход
 addEventListener('resize', layoutBlackKeys);
 
+/* ===== upcoming overlay (над клавишами) ===== */
+const upcomingOverlay = document.createElement('div');
+upcomingOverlay.id = 'upcomingOverlay';
+upcomingOverlay.className = 'upcoming-overlay';
+piano.appendChild(upcomingOverlay);
+
+/* Кэш X-координат центров клавиш, чтобы не трогать layout в рендере */
+const keyCenterX = new Map();
+function rebuildKeyCenters() {
+  const host = piano.getBoundingClientRect();
+  document.querySelectorAll('[data-note]').forEach(el => {
+    const r = el.getBoundingClientRect();
+    keyCenterX.set(el.dataset.note, (r.left - host.left) + (r.width / 2));
+  });
+}
+rebuildKeyCenters();
+addEventListener('resize', () => requestAnimationFrame(rebuildKeyCenters));
+
+function clearUpcoming() {
+  while (upcomingOverlay.firstChild) upcomingOverlay.removeChild(upcomingOverlay.firstChild);
+}
+
+let upRAF = 0;
+let upLast = null;
+const MAX_PER_KEY = 6; // максимум точек на одну клавишу за окно
+
+function renderUpcoming(list, windowMs) {
+  // throttle через rAF
+  upLast = { list, windowMs };
+  if (upRAF) return;
+  upRAF = requestAnimationFrame(() => {
+    upRAF = 0;
+    _renderUpcoming(upLast.list, upLast.windowMs);
+  });
+}
+
+function _renderUpcoming(list, windowMs) {
+  clearUpcoming();
+  if (!list || !list.length) return;
+
+  const h = upcomingOverlay.clientHeight || piano.clientHeight || 1;
+
+  // группируем по клавише: key -> [dt...]
+  const byKey = new Map();
+  for (const it of list) {
+    const arr = byKey.get(it.key) || [];
+    arr.push(it.startInMs);
+    byKey.set(it.key, arr);
+  }
+
+  const frag = document.createDocumentFragment();
+
+  byKey.forEach((arr, key) => {
+    const x = keyCenterX.get(key);
+    if (x == null) return;
+
+    // ближние события первыми
+    arr.sort((a, b) => a - b);
+    const limited = arr.slice(0, MAX_PER_KEY);
+
+    for (const dt of limited) {
+      const t = Math.max(0, Math.min(1, dt / windowMs)); // 0..1
+      const y = h - Math.round(t * h);
+
+      const dot = document.createElement('div');
+      dot.className = 'up-marker';
+      // без принудительных left/top — используем transform (дешевле)
+      dot.style.transform = `translate(${Math.round(x - 3)}px, ${Math.max(0, y - 3)}px)`;
+      dot.title = `${key} in ${(dt / 1000).toFixed(2)}s`;
+      frag.appendChild(dot);
+    }
+  });
+
+  upcomingOverlay.appendChild(frag);
+}
+
 /* ===== interaction ===== */
 const audio = new AudioEngine();
 const recorder = new Recorder();
@@ -177,16 +253,23 @@ const player = new Player(audio, {
     if (el) el.value = p;
   },
   onNoteOn: (note) => {
-    const key = toSharpName(note);  // <— сюда
+    const key = toSharpName(note);
     const k = document.querySelector(`[data-note="${key}"]`);
     if (k) k.classList.add('active');
   },
   onNoteOff: (note) => {
-    const key = toSharpName(note);  // <— и сюда
+    const key = toSharpName(note);
     const k = document.querySelector(`[data-note="${key}"]`);
     if (k) k.classList.remove('active');
-  }
+  },
+
+  // ⬇⬇⬇ добавлено
+  onUpcoming: (upcoming, windowMs) => {
+    renderUpcoming(upcoming, windowMs);
+  },
+  upcomingWindowMs: 2000
 });
+
 
 // Prepared UI элементы
 const fileInput  = document.getElementById('fileInput');
@@ -242,4 +325,19 @@ if (speedRange) {
     const v = parseFloat(speedRange.value) || 1;
     player.setSpeed(v);
   });
+}
+
+// При стопе — чистим overlay (добавочный слушатель, не мешает твоему)
+if (btnStop) {
+  btnStop.addEventListener('click', clearUpcoming);
+}
+
+// При переключении трека — чистим overlay
+if (songSelect) {
+  songSelect.addEventListener('change', clearUpcoming);
+}
+
+// После импорта файлов (когда список песен обновлён) — тоже чистим
+if (fileInput) {
+  fileInput.addEventListener('change', clearUpcoming);
 }
