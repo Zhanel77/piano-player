@@ -3,6 +3,18 @@ import { Recorder } from './recorder.js';
 import { KEYBOARD_TO_NOTE } from './keys.js';
 import { Player } from './player.js';
 
+function toSharpName(note) {
+  try {
+    const m = AudioEngine.noteToMidi(note);  // понимает и b, и #
+    const L = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+    const letter = L[((m % 12) + 12) % 12];
+    const oct = Math.floor(m / 12) - 1;
+    return `${letter}${oct}`;
+  } catch {
+    return note;
+  }
+}
+
 /* ===== helpers ===== */
 const WHITE_ORDER = ['C','D','E','F','G','A','B'];
 const BLACK_AFTER = new Set(['C','D','F','G','A']);
@@ -165,11 +177,13 @@ const player = new Player(audio, {
     if (el) el.value = p;
   },
   onNoteOn: (note) => {
-    const k = document.querySelector(`[data-note="${note}"]`);
+    const key = toSharpName(note);  // <— сюда
+    const k = document.querySelector(`[data-note="${key}"]`);
     if (k) k.classList.add('active');
   },
   onNoteOff: (note) => {
-    const k = document.querySelector(`[data-note="${note}"]`);
+    const key = toSharpName(note);  // <— и сюда
+    const k = document.querySelector(`[data-note="${key}"]`);
     if (k) k.classList.remove('active');
   }
 });
