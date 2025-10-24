@@ -228,7 +228,7 @@ btnDownload.addEventListener('click', ()=>{
   document.body.append(a); a.click(); URL.revokeObjectURL(a.href); a.remove();
 });
 
-/* ===== tabs (визуально) ===== */
+/*tabs (визуально)*/
 const tabInteractive = document.getElementById('tabInteractive');
 const tabPrepared   = document.getElementById('tabPrepared');
 function setMode(mode) {
@@ -268,7 +268,6 @@ const player = new Player(audio, {
     if (k) k.classList.remove('active');
   },
 
-  // ⬇⬇⬇ добавлено
   onUpcoming: (upcoming, windowMs) => {
     renderUpcoming(upcoming, windowMs);
   },
