@@ -215,7 +215,7 @@ h1{
   }
   .piano{
     width: calc(100vw - 24px);
-    overflow-x: auto;            /* ← вместо hidden */
+    overflow-x: auto;            
     -webkit-overflow-scrolling: touch;
   }
 }

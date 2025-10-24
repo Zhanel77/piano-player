@@ -200,8 +200,13 @@ function setRecUI(active) {
   btnDownload.disabled = active;
 
   if (statusText) {
-    statusText.textContent = active ? 'Recording…' : 'Ready';
-    statusText.classList.toggle('status--recording', active);
+    if (active) {
+      statusText.textContent = 'Recording…';
+      statusText.classList.add('status--recording');
+    } else {
+      statusText.textContent = '';                 
+      statusText.classList.remove('status--recording');
+    }
   }
 }
 
