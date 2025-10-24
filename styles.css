@@ -193,7 +193,7 @@ h1{
 
 .blabel{
   position:absolute; top:6px; left:8px;
-  font: 900 16px/1 system-ui, Arial, sans-serif;
+  font: 500 16px/1 system-ui, Arial, sans-serif;
   letter-spacing:.3px; color:#16181c; opacity:.92;
 }
 
@@ -213,6 +213,12 @@ h1{
     --white-w: 48px; --white-h: 200px;
     --black-w: 32px; --black-h: 132px;
   }
+  .piano{
+    width: calc(100vw - 24px);
+    overflow-x: auto;            /* ← вместо hidden */
+    -webkit-overflow-scrolling: touch;
+  }
+}
 }
 @media (max-width: 768px){
   :root{
@@ -240,3 +246,121 @@ h1{
 /* Показываем нужные панели в зависимости от режима */
 body[data-mode="interactive"] #preparedControls { display: none; }
 body[data-mode="prepared"]    #recordControls   { display: none; }
+
+/* ====== Tablet (≤ 640px) ====== */
+@media (max-width: 640px){
+  :root{
+    /* компактнее клавиши */
+    --white-w: 38px;  --white-h: 170px;
+    --black-w: 24px;  --black-h: 112px;
+    --gap: 2px;
+  }
+
+  .toolbar{ 
+    max-width: 100%;
+    padding: 8px 12px; 
+    justify-content: center; 
+    gap: 8px 10px;
+  }
+  .controls{ gap: 6px; }
+  .tab{ padding: 8px 14px; border-radius: 9px; }
+
+  .speed{ font-weight: 600; }
+  #speedRange{ width: min(60vw, 380px); }
+  #progress{ width: min(70vw, 460px); }
+
+  .piano{
+    width: min(100vw - 20px, 980px);
+    padding: 16px 12px 12px;
+  }
+
+  .black{ top: 16px; }         /* чуть ниже на узких экранах */
+  .blabel{ top: 4px; left: 2px; font-weight: 800; font-size: 10px; }
+  .wlabel{ bottom: 8px; font-size: 12px; }
+  .upcoming-overlay{ top:6px; bottom:6px; }
+}
+
+/* ====== Large phones / small tablets (≤ 540px) ====== */
+@media (max-width: 540px){
+  :root{
+    --white-w: 34px;  --white-h: 160px;
+    --black-w: 22px;  --black-h: 104px;
+  }
+
+  .toolbar--center{ gap: 10px; }
+  .btn{ padding: 6px 10px; }
+  .tab{ padding: 8px 12px; font-weight: 700; }
+
+  #speedRange{ width: min(64vw, 360px); }
+  #progress{   width: min(76vw, 420px); }
+
+  .piano{
+    width: 100vw;
+    margin: 8px auto 18px;
+    padding: 14px 10px 10px;
+    /* когда не помещается вся клавиатура — позволяем горизонтальную прокрутку */
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .white.active{ box-shadow: inset 0 0 0 2px var(--brand); } /* чуть тоньше рамка */
+}
+
+/* ====== Phones (≤ 480px) ====== */
+@media (max-width: 480px){
+  :root{
+    --white-w: 30px;  --white-h: 150px;
+    --black-w: 20px;  --black-h: 96px;
+  }
+
+  .toolbar{ padding: 6px 8px; }
+  .controls{ gap: 6px; }
+  .btn{ padding: 6px 9px; }
+  .speed{ font-size: 14px; }
+  #speedRange{ width: 66vw; }
+  #progress{ width: 86vw; }
+
+  .piano{
+    border-radius: 10px;
+    padding: 12px 8px 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .wlabel{ font-size: 11px; bottom: 7px; }
+  .blabel{ font-size: 12px; top: 4px; left: 6px; }
+}
+
+/* ====== Small phones (≤ 390px) ====== */
+@media (max-width: 390px){
+  :root{
+    --white-w: 26px;  --white-h: 140px;
+    --black-w: 18px;  --black-h: 90px;
+  }
+
+  /* чтобы интерфейс не "расползался" */
+  .toolbar{ gap: 6px; }
+  .tab{ padding: 7px 10px; font-size: 14px; }
+
+  /* при очень узких экранах метки можно скрыть ради места */
+   .wlabel, .blabel{
+    display:block !important;
+    font-size: 5px;
+    line-height: 1;
+  }
+  .wlabel{ bottom: 6px; }
+  .blabel{ top: 4px; left: 1.5px; }
+}
+
+/* ====== Ultra-compact (≤ 340px) — опционально, если надо ещё компактнее ====== */
+@media (max-width: 340px){
+  :root{
+    --white-w: 24px;  --white-h: 130px;
+    --black-w: 16px;  --black-h: 84px;
+  }
+}
+
+/* iOS safe area */
+@supports (padding: max(0px)) {
+  body{ padding-bottom: max(0px, env(safe-area-inset-bottom)); }
+}

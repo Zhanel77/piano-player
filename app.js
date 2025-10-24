@@ -270,7 +270,6 @@ const player = new Player(audio, {
   upcomingWindowMs: 2000
 });
 
-
 // Prepared UI элементы
 const fileInput  = document.getElementById('fileInput');
 const songSelect = document.getElementById('songSelect');
