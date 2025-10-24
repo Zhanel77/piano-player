@@ -160,8 +160,8 @@ h1{
   display:inline-block; vertical-align:bottom; position:relative;
   width:var(--white-w); height:var(--white-h); margin-right:var(--gap);
   background: linear-gradient(#ffffff, #f5f7fb);
-  border:1px solid #cfd5dd; border-bottom-width:4px;
-  border-radius: 0 0 10px 10px;
+  border:1px solid #afb1b4; border-bottom-width:2px;
+  border-radius: 0 0 5px 5px;
   transition: box-shadow .1s ease, transform .02s ease;
 }
 .white:last-of-type{ margin-right:0; }
