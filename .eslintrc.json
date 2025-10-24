@@ -13,5 +13,6 @@
     "no-unused-vars": "error",
     "no-var": "error",
     "no-undef": "error"
-  }
+  },
+  "ignorePatterns": ["node_modules/", "dist/", "build/", ".cache/"]
 }
