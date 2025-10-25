@@ -26,7 +26,7 @@ export class AudioEngine {
     }
     return this.ctx;
   }
-
+  /*превращает название ноты (например "A4" или "C#3") в число MIDI*/ 
   static noteToMidi(note) {
     const m = /^([A-Ga-g])([#b]?)(-?\d+)$/.exec(String(note));
     if (!m) throw new Error(`Bad note: ${note}`);
@@ -40,7 +40,7 @@ export class AudioEngine {
     const midi = (oct + 1) * 12 + semi;
     return Math.min(127, Math.max(0, midi));
   }
-
+  /*превращает число MIDI в частоту в герцах*/
   static midiToFreq(midi) {
     return 440 * Math.pow(2, (midi - 69) / 12);
   }
@@ -96,7 +96,6 @@ export class AudioEngine {
     if (this._mix) return;
     this._mix = ctx.createGain();
     this._mix.gain.value = 0.9;
-    // цепочка: comp -> mix -> destination
     this._comp.connect(this._mix);
     this._mix.connect(ctx.destination);
   }
