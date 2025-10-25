@@ -80,8 +80,6 @@ export class AudioEngine {
     this._verb = ctx.createConvolver();
     this._verb.normalize = true;
     this._verb.buffer = this._makeIR(ctx, 0.7);
-    // ВНИМАНИЕ: НЕ подключаем реверб напрямую к destination!
-    // Реверб идёт в компрессор, а дальше в master mix.
   }
 
   _initDynamics(ctx) {

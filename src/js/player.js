@@ -1,6 +1,3 @@
-// player.js
-// Группировка аккордов + коллапс дублей + спектральный сэмплинг.
-
 export class Player {
   constructor(
     audio,
@@ -8,16 +5,16 @@ export class Player {
       onProgress = () => {},
       onNoteOn = () => {},
       onNoteOff = () => {},
-      onUpcoming = () => {},          // ⬅ добавлено
-      upcomingWindowMs = 2000         // ⬅ добавлено
+      onUpcoming = () => {},          
+      upcomingWindowMs = 2000         
     } = {}
   ) {
     this.audio = audio;
     this.onProgress = onProgress;
     this.onNoteOn = onNoteOn;
     this.onNoteOff = onNoteOff;
-    this.onUpcoming = onUpcoming;             // ⬅ добавлено
-    this.upcomingWindowMs = upcomingWindowMs; // ⬅ добавлено
+    this.onUpcoming = onUpcoming;             
+    this.upcomingWindowMs = upcomingWindowMs; 
 
     this.song = null;
     this.speed = 1;
@@ -64,7 +61,7 @@ export class Player {
     return Player._midiToNote(m);
   }
 
-  // Равномерный выбор по спектру (ИСПРАВЛЕНО: без несуществующего _noteToMidi)
+  // Равномерный выбор по спектру 
   _pickSpread(keys, maxCount) {
     if (keys.length <= maxCount) return keys;
 
@@ -129,7 +126,6 @@ export class Player {
     this._cancelAll(); this._silenceAll();
     this.audio?.stopAll?.();
     this._isPaused = true; this._isPlaying = false;
-    // можно не чистить upcoming — UI при паузе может «замерзнуть»
   }
 
   stop() {
@@ -138,7 +134,7 @@ export class Player {
     this._isPlaying = false; this._isPaused = false;
     this._pausePos = 0; this._startPos = 0;
     this.onProgress(0);
-    // ⬅ очистить «предстоящие»
+    //очистить «предстоящие»
     if (this.onUpcoming) this.onUpcoming([], this.upcomingWindowMs);
   }
 
@@ -172,7 +168,7 @@ export class Player {
       // прогресс
       this.onProgress(pos / total);
 
-      // ⬅ предстоящие ноты в окне [0; upcomingWindowMs]
+      // предстоящие ноты в окне [0; upcomingWindowMs]
       if (this.song && this.onUpcoming) {
         const win = this.upcomingWindowMs;
         const upcoming = [];

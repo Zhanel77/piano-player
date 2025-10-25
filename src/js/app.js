@@ -15,7 +15,7 @@ function toSharpName(note) {
   }
 }
 
-/* ===== helpers ===== */
+/*helpers*/
 const WHITE_ORDER = ['C','D','E','F','G','A','B'];
 const BLACK_AFTER = new Set(['C','D','F','G','A']);
 
@@ -30,7 +30,7 @@ function* noteRange(from,to){
   }
 }
 
-/* ===== DOM build ===== */
+/* DOM build */
 const piano = document.getElementById('piano');
 const whites = [];
 
@@ -61,7 +61,7 @@ layoutBlackKeys();
 requestAnimationFrame(layoutBlackKeys);   // Firefox любит второй проход
 addEventListener('resize', layoutBlackKeys);
 
-/* ===== upcoming overlay (над клавишами) ===== */
+/* upcoming overlay (над клавишами)*/
 const upcomingOverlay = document.createElement('div');
 upcomingOverlay.id = 'upcomingOverlay';
 upcomingOverlay.className = 'upcoming-overlay';
@@ -127,7 +127,7 @@ function _renderUpcoming(list, windowMs) {
 
       const dot = document.createElement('div');
       dot.className = 'up-marker';
-      // без принудительных left/top — используем transform (дешевле)
+      // без принудительных left/top — используем transform
       dot.style.transform = `translate(${Math.round(x - 3)}px, ${Math.max(0, y - 3)}px)`;
       dot.title = `${key} in ${(dt / 1000).toFixed(2)}s`;
       frag.appendChild(dot);
@@ -137,7 +137,7 @@ function _renderUpcoming(list, windowMs) {
   upcomingOverlay.appendChild(frag);
 }
 
-/* ===== interaction ===== */
+/*interaction*/
 const audio = new AudioEngine();
 const recorder = new Recorder();
 
@@ -189,7 +189,7 @@ addEventListener('keyup', e=>{
   noteOffVisual(note);
 });
 
-/* ===== recording UI ===== */
+/* recording UI */
 const btnRecord   = document.getElementById('btnRecord');
 const btnStopRec  = document.getElementById('btnStopRec');
 const btnDownload = document.getElementById('btnDownload');
@@ -243,7 +243,7 @@ function setMode(mode) {
     tabInteractive.classList.remove('tab--active');
     // при входе в prepared — выключаем запись, если была
     if (btnStopRec && !btnStopRec.disabled) {
-      recorder.stop('My Song');   // без присваивания, иначе no-unused-vars
+      recorder.stop('My Song');   
       setRecUI(false);
     }
   }
