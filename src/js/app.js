@@ -330,7 +330,7 @@ if (speedRange) {
   });
 }
 
-// При стопе — чистим overlay (добавочный слушатель, не мешает твоему)
+// При стопе — чистим overlay 
 if (btnStop) {
   btnStop.addEventListener('click', clearUpcoming);
 }
@@ -340,7 +340,7 @@ if (songSelect) {
   songSelect.addEventListener('change', clearUpcoming);
 }
 
-// После импорта файлов (когда список песен обновлён) — тоже чистим
+// После импорта файлов (когда список песен обновлён) — чистим
 if (fileInput) {
   fileInput.addEventListener('change', clearUpcoming);
 }
