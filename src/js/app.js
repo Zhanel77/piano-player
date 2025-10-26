@@ -5,7 +5,7 @@ import { Player } from './player.js';
 
 function toSharpName(note) {
   try {
-    const m = AudioEngine.noteToMidi(note);  // понимает и b, и #
+    const m = AudioEngine.noteToMidi(note);  
     const L = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
     const letter = L[((m % 12) + 12) % 12];
     const oct = Math.floor(m / 12) - 1;
@@ -58,7 +58,7 @@ function layoutBlackKeys(){
   });
 }
 layoutBlackKeys();
-requestAnimationFrame(layoutBlackKeys);   // Firefox любит второй проход
+requestAnimationFrame(layoutBlackKeys);  
 addEventListener('resize', layoutBlackKeys);
 
 /* upcoming overlay (над клавишами)*/
@@ -67,7 +67,7 @@ upcomingOverlay.id = 'upcomingOverlay';
 upcomingOverlay.className = 'upcoming-overlay';
 piano.appendChild(upcomingOverlay);
 
-/* Кэш X-координат центров клавиш, чтобы не трогать layout в рендере */
+/* Кэш X-координат центров клавиш */
 const keyCenterX = new Map();
 function rebuildKeyCenters() {
   const host = piano.getBoundingClientRect();
@@ -85,10 +85,9 @@ function clearUpcoming() {
 
 let upRAF = 0;
 let upLast = null;
-const MAX_PER_KEY = 6; // максимум точек на одну клавишу за окно
+const MAX_PER_KEY = 10; // максимум точек на одну клавишу за окно
 
 function renderUpcoming(list, windowMs) {
-  // throttle через rAF
   upLast = { list, windowMs };
   if (upRAF) return;
   upRAF = requestAnimationFrame(() => {
@@ -146,7 +145,7 @@ const statusText = document.getElementById('statusText');
 function noteOnVisual(note){
   const el = piano.querySelector(`[data-note="${note}"]`);
   if (el) el.classList.add('active');
-  audio.noteOn(note);          // audio.js сам резюмит контекст
+  audio.noteOn(note);        
   recorder.noteDown(note);
 }
 function noteOffVisual(note){
@@ -217,7 +216,8 @@ btnRecord.addEventListener('click', ()=>{
 btnStopRec.addEventListener('click', ()=>{
   const json = recorder.stop('My Song');
   setRecUI(false);
-  btnDownload.dataset.json = JSON.stringify(json);
+  btnDownload.dataset.json = JSON.stringify(json, null, 2);
+
 });
 btnDownload.addEventListener('click', ()=>{
   const data = btnDownload.dataset.json; if(!data) return;
