@@ -1,0 +1,45 @@
+{
+  "name": "River Flows in You (Short Adapted)",
+  "duration": 168000,
+  "notes": [
+    { "key": "E5", "startTime": 0, "duration": 400 },
+    { "key": "D#5", "startTime": 400, "duration": 400 },
+    { "key": "E5", "startTime": 800, "duration": 400 },
+    { "key": "B4", "startTime": 1200, "duration": 400 },
+    { "key": "D5", "startTime": 1600, "duration": 400 },
+    { "key": "C5", "startTime": 2000, "duration": 800 },
+
+    { "key": "A4", "startTime": 2800, "duration": 600 },
+    { "key": "A4", "startTime": 3400, "duration": 600 },
+    { "key": "C5", "startTime": 4000, "duration": 600 },
+    { "key": "E5", "startTime": 4600, "duration": 600 },
+
+    { "key": "G4", "startTime": 5200, "duration": 600 },
+    { "key": "G4", "startTime": 5800, "duration": 600 },
+    { "key": "B4", "startTime": 6400, "duration": 600 },
+    { "key": "D5", "startTime": 7000, "duration": 600 },
+    { "key": "F#4", "startTime": 7600, "duration": 600 },
+    { "key": "F#4", "startTime": 8200, "duration": 600 },
+    { "key": "A4", "startTime": 8800, "duration": 600 },
+    { "key": "C5", "startTime": 9400, "duration": 600 },
+
+    { "key": "E5", "startTime": 10000, "duration": 400 },
+    { "key": "D#5", "startTime": 10400, "duration": 400 },
+    { "key": "E5", "startTime": 10800, "duration": 400 },
+    { "key": "B4", "startTime": 11200, "duration": 400 },
+    { "key": "D5", "startTime": 11600, "duration": 400 },
+    { "key": "C5", "startTime": 12000, "duration": 800 },
+
+    { "key": "A4", "startTime": 12800, "duration": 900 },
+    { "key": "E4", "startTime": 12800, "duration": 900 },
+
+    { "key": "G4", "startTime": 14000, "duration": 900 },
+    { "key": "D4", "startTime": 14000, "duration": 900 },
+
+    { "key": "F#4", "startTime": 15200, "duration": 900 },
+    { "key": "C#4", "startTime": 15200, "duration": 900 },
+
+    { "key": "E4", "startTime": 16400, "duration": 900 },
+    { "key": "B3", "startTime": 16400, "duration": 900 }
+  ]
+}
