@@ -113,23 +113,19 @@ export class Player {
   setSpeed(v) {
     const newSpeed = Math.max(0.1, Number(v) || 1);
     if (newSpeed === this.speed) return;
-
-    // запомним, играем ли мы прямо сейчас
+    
     const wasPlaying = this._isPlaying && !this._isPaused;
 
-    // посчитаем текущую логическую позицию (в мс) на старой скорости
     let pos = 0;
     if (this._isPlaying) {
-      const elapsed = (performance.now() - this._anchorTS) * this.speed; // старой!
+      const elapsed = (performance.now() - this._anchorTS) * this.speed; 
       pos = Math.min(this._startPos + elapsed, this.song?.duration || 0);
     } else if (this._isPaused) {
       pos = this._pausePos;
     }
 
-    // применяем новую скорость
     this.speed = newSpeed;
 
-    // если играли — перескеджулим «хвост» с новой скоростью
     if (wasPlaying) {
       this._scheduleFrom(pos);
     }
@@ -150,16 +146,29 @@ export class Player {
     this.audio?.stopAll?.();
     this._isPaused = true; this._isPlaying = false;
   }
-
   stop() {
-    this._cancelAll(); this._silenceAll();
+    // отменить все будущие таймеры и RAF
+    this._cancelAll();
+
+    // погасить любые сейчас звучащие ноты + очистить _onAir
+    this._silenceAll();
+
+    // на всякий: отключить «плотный» режим и остановить аудио-движок
+    this.audio?.setDense?.(false);
     this.audio?.stopAll?.();
-    this._isPlaying = false; this._isPaused = false;
-    this._pausePos = 0; this._startPos = 0;
+
+    // полный сброс состояния «в ноль»
+    this._isPlaying = false;
+    this._isPaused  = false;
+    this._startPos  = 0;
+    this._pausePos  = 0;
+    this._anchorTS  = 0;
+
+    // прогресс = 0 и очистка окна «предстоящих» нот
     this.onProgress(0);
-    //очистить «предстоящие»
     if (this.onUpcoming) this.onUpcoming([], this.upcomingWindowMs);
   }
+
 
   _cancelAll() {
     for (const t of this._timers) clearTimeout(t);
@@ -174,6 +183,14 @@ export class Player {
     }
     this._onAir.clear();
   }
+
+  _clearTimers() {
+    for (const id of this._timers) clearTimeout(id);
+    this._timers = [];
+    if (this._raf) cancelAnimationFrame(this._raf);
+    this._raf = 0;
+  }
+
 
   _scheduleFrom(startMs) {
     const total = this.song.duration;

@@ -11,7 +11,7 @@ export class AudioEngine {
     this._dense = false;            // режим сверх-плотных мест
     this.DENSE_THRESHOLD = 20;      // автоматический порог dense по числу голосов
 
-    this.MAX_VOICES = 60;           // лимит одновременно звучащих голосов
+    this.MAX_VOICES = 40;           // лимит одновременно звучащих голосов
   }
 
   _noteCount() { return this.active.size; }
@@ -103,6 +103,10 @@ export class AudioEngine {
   setDense(on) { this._dense = !!on; }
 
   async noteOn(note) {
+    if (this.active.size >= this.MAX_VOICES) {
+      const it = this.active.keys().next();
+      if (!it.done) this.noteOff(it.value);
+    }
     const ctx = await this._resumeIfNeeded();
     if (!this._shaper) this._shaper = this._makeShaper(ctx);
     await this._initReverb(ctx);
@@ -229,12 +233,27 @@ export class AudioEngine {
   }
 
   stopAll() {
-    for (const n of Array.from(this.active.keys())) {
-      try { this.noteOff(n); } catch (e) {}
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+
+    for (const [note, h] of this.active) {
+      try {
+        h.amp?.gain?.cancelScheduledValues?.(t);
+        h.amp?.gain?.setTargetAtTime?.(0.0001, t, 0.03);
+
+        const stopAt = t + 0.08; 
+        h.oscFund?.stop?.(stopAt);
+        h.osc2?.stop?.(stopAt);
+        h.osc3?.stop?.(stopAt);
+        h.noise?.stop?.(stopAt);
+      } catch (_) {}
     }
-    // сбросить dense после стопа
-    this._dense = false;
+
+    this.active.clear?.();
+
+    try { this.setDense?.(false); } catch(_) {}
   }
+
 
   allNotesOff() {
     if (!this.ctx) return;
@@ -249,4 +268,22 @@ export class AudioEngine {
     }
     this.active.clear();
   }
+
+    // В конец класса AudioEngine
+  killAll() {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    for (const [note, h] of this.active) {
+      try {
+        // быстрый релиз, чтобы не хлопало
+        h.amp.gain.setTargetAtTime(0.0001, t, 0.05);
+        const stopAt = t + 0.12;
+        h.oscFund.stop(stopAt);
+        h.osc2.stop(stopAt);
+        h.osc3.stop(stopAt);
+      } catch (e) { /* noop */ }
+    }
+    this.active.clear();
+  }
+
 }
