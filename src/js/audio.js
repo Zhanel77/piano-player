@@ -11,7 +11,7 @@ export class AudioEngine {
     this._dense = false;            // режим сверх-плотных мест
     this.DENSE_THRESHOLD = 20;      // автоматический порог dense по числу голосов
 
-    this.MAX_VOICES = 40;           // лимит одновременно звучащих голосов
+    this.MAX_VOICES = 60;           // лимит одновременно звучащих голосов
   }
 
   _noteCount() { return this.active.size; }

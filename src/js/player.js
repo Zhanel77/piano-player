@@ -135,7 +135,6 @@ export class Player {
     }
   }
 
-
   play() {
     if (!this.song) return;
     if (this._isPlaying && !this._isPaused) return;
