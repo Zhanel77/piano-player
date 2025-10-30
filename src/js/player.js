@@ -110,7 +110,31 @@ export class Player {
     if (this.onUpcoming) this.onUpcoming([], this.upcomingWindowMs);
   }
 
-  setSpeed(v) { this.speed = Math.max(0.1, Number(v)||1); }
+  setSpeed(v) {
+    const newSpeed = Math.max(0.1, Number(v) || 1);
+    if (newSpeed === this.speed) return;
+
+    // запомним, играем ли мы прямо сейчас
+    const wasPlaying = this._isPlaying && !this._isPaused;
+
+    // посчитаем текущую логическую позицию (в мс) на старой скорости
+    let pos = 0;
+    if (this._isPlaying) {
+      const elapsed = (performance.now() - this._anchorTS) * this.speed; // старой!
+      pos = Math.min(this._startPos + elapsed, this.song?.duration || 0);
+    } else if (this._isPaused) {
+      pos = this._pausePos;
+    }
+
+    // применяем новую скорость
+    this.speed = newSpeed;
+
+    // если играли — перескеджулим «хвост» с новой скоростью
+    if (wasPlaying) {
+      this._scheduleFrom(pos);
+    }
+  }
+
 
   play() {
     if (!this.song) return;
